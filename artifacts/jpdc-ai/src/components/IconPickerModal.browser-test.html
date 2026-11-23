@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <body>
+    <div id="picker"></div>
+    <output id="result"></output>
+    <script type="module">
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      import IconPickerModal from './IconPickerModal';
+
+      const current = { name: 'smart_toy', bg: '#EEF5FF', color: '#3B5BDB' };
+      createRoot(document.querySelector('#picker')).render(
+        React.createElement(IconPickerModal, {
+          open: true,
+          current,
+          onSelect: icon => {
+            document.querySelector('#result').textContent = JSON.stringify(icon);
+          },
+          onClose: () => {},
+        }),
+      );
+    </script>
+  </body>
+</html>

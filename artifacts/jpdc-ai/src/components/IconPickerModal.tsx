@@ -128,6 +128,9 @@ export default function IconPickerModal({ open, current, onSelect, onClose }: Ic
                 <button key={c.bg} type="button"
                   onClick={() => setPickedColor(c)}
                   title={c.label}
+                  aria-label={`${c.label} 배경색`}
+                  aria-pressed={pickedColor.bg === c.bg}
+                  data-testid={`button-icon-color-${c.bg.replace('#', '')}`}
                   className={`w-7 h-7 rounded-full transition-all ${
                     pickedColor.bg === c.bg
                       ? 'ring-2 ring-[#4F46E5] ring-offset-2 scale-110'
@@ -144,6 +147,7 @@ export default function IconPickerModal({ open, current, onSelect, onClose }: Ic
             {/* live preview */}
             <div className="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E4E2F0]">
               <div
+                data-testid="icon-color-preview"
                 className="w-9 h-9 rounded-lg flex items-center justify-center transition-all"
                 style={{ background: pickedColor.bg }}
               >
@@ -158,7 +162,7 @@ export default function IconPickerModal({ open, current, onSelect, onClose }: Ic
                 )}
               </div>
               <div className="text-[11px] text-[#A8A6C0] leading-tight">
-                <p className="font-semibold text-[#6B6882]">{pickedColor.label}</p>
+                <p data-testid="text-icon-color-label" className="font-semibold text-[#6B6882]">{pickedColor.label}</p>
                 <p>미리보기</p>
               </div>
             </div>
@@ -185,6 +189,7 @@ export default function IconPickerModal({ open, current, onSelect, onClose }: Ic
                     key={name}
                     type="button"
                     onClick={() => onSelect({ name, bg: pickedColor.bg, color: pickedColor.color })}
+                    data-testid={`button-icon-option-${name}`}
                     onMouseEnter={() => setHoveredIcon(name)}
                     onMouseLeave={() => setHoveredIcon(null)}
                     title={name.replace(/_/g, ' ')}

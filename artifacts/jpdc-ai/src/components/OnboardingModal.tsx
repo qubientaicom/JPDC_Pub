@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight, MessageSquare, Hash, Sparkles, Bot, Check, Send, Paperclip, Tag, Store, Plus, Search, BarChart2, Calendar, Mail, FileText, Code, Globe, PenTool, Zap, Layers, Shield } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, MessageSquare, Sparkles, Bot, Check, Plus, Search, FileText, BookmarkCheck, Settings, Moon, LogOut, BookOpen, ArrowUp, Users, Database } from 'lucide-react';
 
-/* ─── 큰 말풍선 (스크린샷 오버레이용) ─────────────────────── */
+/* ─── 미니 화면 안내 말풍선 ──────────────────────────────── */
 function ScreenBubble({
   children,
   color = '#4F46E5',
@@ -23,7 +23,7 @@ function ScreenBubble({
   };
   return (
     <div
-      className={`relative inline-flex items-center px-4 py-2.5 rounded-2xl text-white font-bold text-[13px] leading-snug shadow-xl ${tails[tail]} ${className}`}
+      className={`relative inline-flex items-center rounded-xl px-2 py-1.5 text-[8px] font-bold leading-snug text-white shadow-lg ${tails[tail]} ${className}`}
       style={{ backgroundColor: color, ['--bubble-color' as string]: color }}
     >
       {children}
@@ -31,351 +31,354 @@ function ScreenBubble({
   );
 }
 
-/* ─── 앱 외형 프레임 (스크린샷처럼 보이는 미니 UI) ─── */
+/* ─── 현재 화면 구조를 반영한 미니 앱 프레임 ─── */
 function AppFrame({ children, title = '' }: { children: React.ReactNode; title?: string }) {
+  const showMarketShortcut = title !== '비서마켓' && title !== '나만의 비서 만들기';
   return (
-    <div className="flex w-full h-full overflow-hidden rounded-xl border border-[#2A2740] shadow-2xl">
-      {/* 사이드바 */}
-      <div className="w-[130px] shrink-0 bg-[#F9F8FF] border-r border-[#E4E2F0] flex flex-col">
-        {/* 헤더 */}
-        <div className="h-8 flex items-center gap-1.5 px-2 border-b border-[#E4E2F0]">
-          <div className="w-4 h-4 rounded bg-[#4F46E5] flex items-center justify-center">
-            <span className="text-[7px] font-black text-white">J</span>
-          </div>
+    <div className="flex h-full w-full overflow-hidden rounded-xl border border-[#E4E2F0] bg-white shadow-xl">
+      <aside className="flex w-[126px] shrink-0 flex-col border-r border-[#E4E2F0] bg-[#F9F8FF]">
+        <div className="flex h-8 items-center gap-1.5 border-b border-[#E4E2F0] px-2">
+          <div className="flex h-4 w-4 items-center justify-center rounded bg-[#4F46E5] text-[7px] font-black text-white">J</div>
           <span className="text-[9px] font-bold text-[#1A1826]">JPDC AI</span>
-          <Search className="w-2.5 h-2.5 text-[#C7C3F7] ml-auto" strokeWidth={2} />
+          <Search className="ml-auto h-2.5 w-2.5 text-[#A8A6C0]" strokeWidth={2} />
         </div>
-        {/* 버튼 */}
-        <div className="px-2 pt-2 space-y-1">
-          <div className="flex items-center gap-1 px-1.5 py-1 rounded-md bg-[#4F46E5] text-white">
-            <Plus className="w-2.5 h-2.5" strokeWidth={2.5} />
-            <span className="text-[8.5px] font-bold">새 대화 시작</span>
+        <div className="space-y-1 px-2 pt-2">
+          <div className="flex items-center gap-1 rounded-md bg-[#4F46E5] px-1.5 py-1 text-white">
+            <Plus className="h-2.5 w-2.5" strokeWidth={2.5} />
+            <span className="text-[8px] font-bold">새 대화 시작</span>
           </div>
-          <div className="flex items-center gap-1 px-1.5 py-1 rounded-md hover:bg-[#EEEEFF]">
-            <Store className="w-2.5 h-2.5 text-[#A8A6C0]" strokeWidth={1.8} />
-            <span className="text-[8.5px] font-semibold text-[#6B6882]">비서마켓</span>
+          <div className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[#6B6882]">
+            <BookmarkCheck className="h-2.5 w-2.5 text-[#A8A6C0]" strokeWidth={1.8} />
+            <span className="text-[8px] font-semibold">저장목록</span>
           </div>
         </div>
-        {/* 히스토리 */}
-        <div className="px-2 pt-3 space-y-0.5">
-          <p className="text-[7px] font-semibold text-[#A8A6C0] uppercase tracking-widest mb-1">오늘</p>
-          {['공공기관 보안 지침…', '계약 협상 단가…'].map(t => (
-            <div key={t} className="px-1.5 py-1 rounded-md text-[7.5px] text-[#6B6882] line-clamp-2 leading-snug">{t}</div>
-          ))}
-          <p className="text-[7px] font-semibold text-[#A8A6C0] uppercase tracking-widest mt-2 mb-1">어제</p>
-          {['대외비 문서 결재…', '감사 결과 보고서…', '회의록 작성 잘…'].map(t => (
-            <div key={t} className="px-1.5 py-1 rounded-md text-[7.5px] text-[#6B6882] line-clamp-1">{t}</div>
-          ))}
+        <div className="flex-1 overflow-hidden px-2 pt-2">
+          <p className="mb-1 text-[7px] font-semibold uppercase tracking-widest text-[#A8A6C0]">오늘</p>
+          <div className="rounded-md bg-[#EEEEFF] px-1.5 py-1 text-[7px] leading-snug text-[#4F46E5]">업무 지침을 찾아줘…</div>
+          <div className="px-1.5 py-1 text-[7px] leading-snug text-[#6B6882]">월별 생산량을 알려줘…</div>
+          <p className="mb-1 mt-2 text-[7px] font-semibold uppercase tracking-widest text-[#A8A6C0]">어제</p>
+          <div className="px-1.5 py-1 text-[7px] leading-snug text-[#6B6882]">비서: 회의록 문장정리</div>
         </div>
-        {/* 사용자 */}
-        <div className="mt-auto border-t border-[#E4E2F0] px-2 py-2 flex items-center gap-1.5">
-          <div className="w-5 h-5 rounded-full bg-[#4F46E5] flex items-center justify-center text-[8px] font-bold text-white">김</div>
-          <span className="text-[8px] font-semibold text-[#1A1826]">김동현</span>
+        <div className="px-2 pb-1.5">
+          <div className="flex items-center gap-1 rounded-md border border-[#E4E2F0] px-1.5 py-1 text-[7px] font-semibold text-[#6B6882]">
+            <BookOpen className="h-2.5 w-2.5" /> 이용 매뉴얼
+          </div>
         </div>
-      </div>
-      {/* 메인 */}
-      <div className="flex-1 flex flex-col bg-white overflow-hidden">
-        {/* 탑바 */}
-        <div className="h-8 border-b border-[#E4E2F0] flex items-center px-3 shrink-0">
-          <span className="text-[9px] font-semibold text-[#1A1826]">{title}</span>
+        <div className="flex items-center justify-between border-t border-[#E4E2F0] px-2 py-2">
+          <div className="flex items-center gap-1">
+            <div className="flex h-4 w-4 items-center justify-center rounded-full bg-[#4F46E5] text-[7px] font-bold text-white">김</div>
+            <span className="text-[7px] font-semibold text-[#1A1826]">김동현</span>
+          </div>
+          <div className="flex items-center gap-1 text-[#A8A6C0]">
+            <Moon className="h-2.5 w-2.5" />
+            <Settings className="h-2.5 w-2.5" />
+            <LogOut className="h-2.5 w-2.5" />
+          </div>
         </div>
-        <div className="flex-1 overflow-hidden relative">
-          {children}
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white">
+        <div className="flex h-8 shrink-0 items-center gap-1 border-b border-[#E4E2F0] px-2">
+          <ChevronLeft className="h-2.5 w-2.5 shrink-0 text-[#A8A6C0]" />
+          <span className="min-w-0 truncate text-[8px] font-semibold text-[#1A1826]">{title}</span>
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            <span className="rounded bg-[#4F46E5] px-1 py-0.5 text-[6.5px] font-semibold text-white">✦ 브리핑</span>
+            <span className="rounded border border-[#E4E2F0] px-1 py-0.5 text-[6.5px] font-semibold text-[#6B6882]">알림</span>
+            {showMarketShortcut && <span className="rounded border border-[#E4E2F0] px-1 py-0.5 text-[6.5px] font-semibold text-[#6B6882]">비서마켓</span>}
+          </div>
         </div>
+        <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
       </div>
     </div>
   );
 }
 
-/* ─── 비주얼 1: 일반 대화 ─── */
+function MiniComposer() {
+  return (
+    <div className="rounded-lg border border-[#E4E2F0] bg-white px-2 py-1.5 shadow-sm">
+      <p className="mb-1 text-[7px] leading-snug text-[#A8A6C0]">
+        내부 지침 및 매뉴얼에서 자료를 찾고 싶으신가요?
+      </p>
+      <div className="flex items-center gap-1">
+        <span className="rounded border border-[#E4E2F0] px-1 py-0.5 text-[6px] font-semibold text-[#4F46E5]">지식 첨부</span>
+        <span className="rounded border border-amber-200 px-1 py-0.5 text-[6px] font-semibold text-amber-800">서식 첨부</span>
+        <span className="ml-auto flex items-center gap-0.5 text-[6px] text-[#8A87A3]"><Users className="h-2 w-2" /> 비서 선택</span>
+        <span className="flex h-4 w-4 items-center justify-center rounded bg-[#4F46E5] text-white"><ArrowUp className="h-2.5 w-2.5" /></span>
+      </div>
+    </div>
+  );
+}
+
+/* ─── 비주얼 1: 홈 화면과 주요 메뉴 ─── */
 function ChatVisual() {
   return (
-    <AppFrame title="새 대화">
-      <div className="flex flex-col h-full">
-        {/* 채팅 영역 */}
-        <div className="flex-1 px-3 py-3 space-y-2 overflow-hidden">
-          <div className="flex justify-end">
-            <div className="bg-[#4F46E5] text-white rounded-xl rounded-tr-sm px-2.5 py-1.5 text-[9px] max-w-[180px] leading-relaxed">
-              보도자료 초안을 작성해줘
-            </div>
-          </div>
-          <div className="flex gap-1.5">
-            <div className="w-5 h-5 rounded-full bg-[#EEF0FF] flex items-center justify-center shrink-0">
-              <Sparkles className="w-2.5 h-2.5 text-[#4F46E5]" strokeWidth={1.8} />
-            </div>
-            <div className="bg-[#F9F8FF] border border-[#E4E2F0] rounded-xl rounded-tl-sm px-2.5 py-1.5 text-[9px] text-[#4B4A63] max-w-[200px] leading-relaxed">
-              물론입니다! 신제품 출시 보도자료를 작성할게요. 제품명과 주요 특징을 알려주시면 바로 시작하겠습니다. 📝
-            </div>
-          </div>
-          <div className="flex justify-end pr-1 pointer-events-none">
-            <ScreenBubble color="#4F46E5" tail="bottom-right" className="text-[11px]">
-              Enter로 바로 전송!
-            </ScreenBubble>
-          </div>
-          <div className="flex justify-end">
-            <div className="bg-[#4F46E5] text-white rounded-xl rounded-tr-sm px-2.5 py-1.5 text-[9px] max-w-[180px]">
-              출장 계획서 제출 서류 알려줘
-            </div>
-          </div>
-          <div className="flex gap-1.5">
-            <div className="w-5 h-5 rounded-full bg-[#EEF0FF] flex items-center justify-center shrink-0">
-              <Sparkles className="w-2.5 h-2.5 text-[#4F46E5]" strokeWidth={1.8} />
-            </div>
-            <div className="flex gap-0.5 items-center bg-[#F9F8FF] border border-[#E4E2F0] rounded-xl px-2.5 py-1.5">
-              {[0,1,2].map(i => <div key={i} className="w-1 h-1 rounded-full bg-[#C7C3F7] animate-bounce" style={{animationDelay:`${i*0.15}s`}} />)}
-            </div>
+    <AppFrame>
+      <div className="flex h-full flex-col items-center justify-center gap-2 px-3 py-2">
+        <div className="text-center leading-tight">
+          <p className="text-[18px] font-bold text-[#1A1826]">무엇을</p>
+          <p className="text-[18px] font-bold text-[#5B4BEA]">만들어볼까요?</p>
+        </div>
+        <div className="flex items-center gap-1 rounded-full border border-[#E4E2F0] px-2 py-1 text-[7px] font-semibold text-[#6B6882]">
+          <Sparkles className="h-2.5 w-2.5 text-[#D4930A]" /> 이용 안내
+          <span className="text-[#C7C3F7]">·</span> 일반대화 · 데이터질의 · 비서
+        </div>
+        <div className="w-full max-w-[350px]">
+          <MiniComposer />
+        </div>
+        <div className="w-full max-w-[350px] rounded-lg bg-[#F4F3FC] p-1">
+          <div className="grid grid-cols-3 gap-1 text-center text-[7px] font-semibold">
+            <span className="rounded bg-white py-1 text-[#4F46E5] shadow-sm">공식 비서</span>
+            <span className="py-1 text-[#6B6882]">내가 만든 비서</span>
+            <span className="py-1 text-[#6B6882]">많이 쓰는 비서</span>
           </div>
         </div>
-        {/* 입력창 */}
-        <div className="px-3 pb-3 shrink-0">
-          <div className="bg-white border border-[#E4E2F0] rounded-xl flex items-center gap-2 px-2.5 py-1.5 shadow-sm">
-            <Paperclip className="w-3 h-3 text-[#C7C3F7]" strokeWidth={1.8} />
-            <span className="flex-1 text-[8.5px] text-[#A8A6C0]">작업을 설명하거나 질문하세요...</span>
-            <div className="w-5 h-5 rounded-lg bg-[#4F46E5] flex items-center justify-center">
-              <Send className="w-2.5 h-2.5 text-white" strokeWidth={2} />
+        <div className="flex w-full max-w-[350px] gap-1.5">
+          {['회의록 정리', '번역', '문서 요약'].map(item => (
+            <div key={item} className="flex-1 rounded-lg border border-[#E4E2F0] p-2 text-center text-[7px] font-semibold text-[#6B6882]">
+              <Sparkles className="mx-auto mb-1 h-3 w-3 text-[#7C6FF7]" />{item}
             </div>
-          </div>
+          ))}
         </div>
-      </div>
-
-      {/* 말풍선 오버레이 — 입력창 위 */}
-      <div className="absolute bottom-[52px] right-[200px] pointer-events-none">
-        <ScreenBubble color="#4F46E5" tail="bottom-right" className="text-[12px]">
-          자연어로 자유롭게 질문하세요 💬
-        </ScreenBubble>
-      </div>
-      <div className="absolute bottom-12 left-3 pointer-events-none" style={{display:'none'}}>{/* 기존 Enter 버블 제거 */}
       </div>
     </AppFrame>
   );
 }
 
-/* ─── 비주얼 2: 일반 질의 (실제 스크린샷) ─── */
+/* ─── 비주얼 2: 내부 지침·매뉴얼 질의 ─── */
 function RagVisual() {
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-xl">
-      <img
-        src={`${import.meta.env.BASE_URL}onboarding/tag-rag.png`}
-        alt="일반 질의 + 추천 비서"
-        className="w-full h-full object-cover object-top"
-        draggable={false}
-      />
-      <div className="absolute inset-0 bg-black/10" />
-      <div className="absolute top-[68px] right-[88px] pointer-events-none">
-        <ScreenBubble color="#0891B2" tail="top-right" className="text-[12px] whitespace-nowrap">
-          일반 질의 데이터질의로 규정·법령 기반 답변을 받아요 📄
-        </ScreenBubble>
+    <AppFrame title="대화">
+      <div className="flex h-full flex-col gap-1.5 px-2.5 py-2">
+        <div className="flex justify-end">
+          <div className="max-w-[78%] rounded-xl rounded-tr-sm bg-[#4F46E5] px-2.5 py-1.5 text-[8px] leading-snug text-white">
+            도외 출장 일비랑 식비는 얼마야?
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-[#E4E2F0] bg-white p-2">
+          <div className="mb-1 flex items-center gap-1 text-[7px] font-bold text-[#4F46E5]">
+            <BookOpen className="h-2.5 w-2.5" /> 지침 질의
+          </div>
+          <p className="text-[7.5px] leading-relaxed text-[#4B4A63]">
+            출장 지역과 직급에 따라 일비와 식비 기준이 달라집니다. 관련 지침의 해당 항목을 확인해 보세요.
+          </p>
+          <div className="mt-1.5 rounded-md bg-[#F9F8FF] px-1.5 py-1">
+            <p className="mb-0.5 text-[6px] font-bold text-[#8A87A3]">참고 문서</p>
+            <p className="text-[7px] text-[#4F46E5]">국내여비 업무 처리 지침 · 제4조</p>
+          </div>
+          <div className="mt-1.5 flex items-center gap-1">
+            <span className="rounded bg-[#F4F3FC] px-1 py-0.5 text-[6px] font-semibold text-[#6B6882]">관련 비서</span>
+            <span className="rounded border border-[#E4E2F0] px-1.5 py-1 text-[6.5px] text-[#4B4A63]">출장 안내 비서</span>
+          </div>
+        </div>
+        <MiniComposer />
       </div>
-      <div className="absolute bottom-4 left-[200px] pointer-events-none">
-        <ScreenBubble color="#0891B2" tail="bottom-left" className="text-[12px] whitespace-nowrap">
-          연관 비서를 자동으로 추천해 드려요 🤖
-        </ScreenBubble>
-      </div>
-    </div>
+    </AppFrame>
   );
 }
 
-/* ─── 비주얼 3: 데이터질의 대화 (실제 스크린샷) ─── */
+/* ─── 비주얼 3: 운영 데이터 질의와 조회 해석 ─── */
 function TagVisual() {
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-xl">
-      <img
-        src={`${import.meta.env.BASE_URL}onboarding/tag-split.png`}
-        alt="데이터질의 분할 결과 화면"
-        className="w-full h-full object-cover object-top"
-        draggable={false}
-      />
-      <div className="absolute inset-0 bg-black/10" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-        <ScreenBubble color="#7C3AED" tail="bottom-left" className="text-[12px] whitespace-nowrap">
-          속성을 변경할 수 있어요 🏷️
-        </ScreenBubble>
+    <AppFrame title="대화">
+      <div className="flex h-full flex-col gap-1.5 px-2.5 py-2">
+        <div className="flex justify-end">
+          <div className="max-w-[82%] rounded-xl rounded-tr-sm bg-[#4F46E5] px-2.5 py-1.5 text-[7px] leading-snug text-white">
+            2026년 3월 삼다수 2L 팔레트 판매량 상위 5개 알려줘
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-[#E4E2F0] bg-white p-2">
+          <div className="mb-1 flex items-center gap-1 text-[7px] font-bold text-[#5B4BEA]">
+            <Database className="h-2.5 w-2.5" /> 운영 데이터 질의
+          </div>
+          <div className="rounded-md border border-[#C7C3F7] bg-[#F8F7FF] px-1.5 py-1">
+            <p className="text-[6px] font-bold text-[#4F46E5]">조회 해석</p>
+            <p className="mt-0.5 text-[7px] leading-snug text-[#4B4A63]">
+              2026년 3월 · 삼다수 2L · 팔레트 기준 판매량 상위 5개를 조회합니다.
+            </p>
+          </div>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {['연도 2026', '월 3월', '제품 삼다수 2L', '기준 팔레트', '상위 5개'].map(item => (
+              <span key={item} className="rounded-full bg-[#F4F3FC] px-1.5 py-0.5 text-[6px] font-medium text-[#6B6882]">{item}</span>
+            ))}
+          </div>
+          <div className="mt-1.5 overflow-hidden rounded-md border border-[#E4E2F0]">
+            <div className="grid grid-cols-3 bg-[#F9F8FF] px-1.5 py-1 text-[6px] font-bold text-[#6B6882]">
+              <span>제품</span><span>판매량</span><span>순위</span>
+            </div>
+            {['삼다수 2L · 1위', '삼다수 2L · 2위'].map(row => (
+              <div key={row} className="grid grid-cols-3 border-t border-[#F0EEF8] px-1.5 py-1 text-[6px] text-[#4B4A63]">
+                <span>삼다수 2L</span><span>예시 데이터</span><span>{row.slice(-2)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <MiniComposer />
       </div>
-      <div className="absolute bottom-4 left-[200px] pointer-events-none">
-        <ScreenBubble color="#7C3AED" tail="top-left" className="text-[12px]">
-          분할 데이터질의는 결과를 2가지 관점으로 동시에 분석해요
-        </ScreenBubble>
-      </div>
-    </div>
+    </AppFrame>
   );
 }
 
-/* ─── 비주얼 3: 비서 만들기 (실제 스크린샷 3단계 순환) ─── */
-const CREATE_SLIDES = [
-  {
-    img: `${import.meta.env.BASE_URL}onboarding/create-step1.png`,
-    alt: '내가 만든 모든 비서 탭',
-    bubble: { text: '+ 나만의 비서 만들기 클릭!', color: '#0891B2', tail: 'top-right' as const, pos: 'top-[20%] right-[3%]' },
-  },
-  {
-    img: `${import.meta.env.BASE_URL}onboarding/create-step2.png`,
-    alt: '비서 주제 입력',
-    bubble: { text: '비서의 역할을 한 줄로 설명해주세요 ✏️', color: '#0891B2', tail: 'bottom-right' as const, pos: 'bottom-[25%] left-[25%]' },
-  },
-  {
-    img: `${import.meta.env.BASE_URL}onboarding/create-step3.png`,
-    alt: '비서 초안 확인·수정',
-    bubble: { text: '지침이 자동 입력되고 수정하실 수 있습니다', color: '#0891B2', tail: 'left' as const, pos: 'top-[48%] right-[3%]' },
-  },
-];
-
+/* ─── 비주얼 4: 비서 만들기 ─── */
 function CreateVisual() {
   const [step, setStep] = useState(0);
-
-  const s = CREATE_SLIDES[step];
+  const labels = ['만들기 위치', '역할 입력', '초안 저장'];
 
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-xl">
-      {CREATE_SLIDES.map((sl, i) => (
-        <img
-          key={sl.img}
-          src={sl.img}
-          alt={sl.alt}
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500"
-          style={{ opacity: i === step ? 1 : 0 }}
-        />
-      ))}
-      {/* 가독성 오버레이 */}
-      <div className="absolute inset-0 bg-black/10" />
-
-      {/* 좌우 화살표 네비게이션 */}
-      {step > 0 && (
-        <button type="button" onClick={() => setStep(p => p - 1)}
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-md hover:bg-white transition-colors z-10">
-          <ChevronLeft className="w-4 h-4 text-[#4F46E5]" strokeWidth={2.5} />
-        </button>
-      )}
-      {step < CREATE_SLIDES.length - 1 && (
-        <button type="button" onClick={() => setStep(p => p + 1)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-md hover:bg-white transition-colors z-10">
-          <ChevronRight className="w-4 h-4 text-[#4F46E5]" strokeWidth={2.5} />
-        </button>
-      )}
-
-      {/* 단계 인디케이터 */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 pointer-events-none">
-        {CREATE_SLIDES.map((_, i) => (
-          <div key={i} className="h-1.5 rounded-full transition-all duration-300"
-            style={{ width: i === step ? 20 : 6, backgroundColor: i === step ? '#fff' : 'rgba(255,255,255,0.45)' }} />
-        ))}
-      </div>
-
-      {/* 슬라이드 1 전용: 입력창 텍스트 오버레이 */}
-      {step === 1 && (
-        <div className="absolute pointer-events-none" style={{ bottom: '8.5%', left: '17%', right: '7%' }}>
-          <div className="flex items-center gap-2 bg-white/95 backdrop-blur-sm rounded-xl px-3 py-2 shadow-sm border border-[#E4E2F0]">
-            <span className="text-[11px] text-[#4B4A63] flex-1 leading-tight">
-              만들고 싶은 비서의 주제를 간단히 써주세요
-            </span>
-            <span className="w-[3px] h-[14px] bg-[#4F46E5] rounded-full animate-pulse" />
+    <AppFrame title={step === 0 ? '비서마켓' : '나만의 비서 만들기'}>
+      <div className="relative h-full">
+        <div className="h-full overflow-hidden px-3 pb-7 pt-2">
+          {step === 0 && (
+            <>
+              <div className="flex items-center gap-2 overflow-hidden border-b border-[#E4E2F0] pb-1 text-[6px] font-semibold text-[#6B6882]">
+                {['전체 비서', '추천·통계', '공개전 테스트 요청 비서', '내가 만든 모든 비서'].map((tab, i) => (
+                  <span key={tab} className={`shrink-0 pb-1 ${i === 3 ? 'border-b-2 border-[#4F46E5] text-[#4F46E5]' : ''}`}>{tab}</span>
+                ))}
+              </div>
+              <div className="mt-2 flex items-center gap-1.5">
+                <div className="flex min-w-0 flex-1 items-center gap-1 rounded-md border border-[#E4E2F0] px-2 py-1.5 text-[6.5px] text-[#A8A6C0]">
+                  <Search className="h-2.5 w-2.5" /> 비서 검색
+                </div>
+                <div className="flex shrink-0 items-center gap-1 rounded-md bg-[#4F46E5] px-2 py-1.5 text-[6.5px] font-bold text-white">
+                  <Plus className="h-2.5 w-2.5" /> 나만의 비서 만들기
+                </div>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {['회의록 문장정리', '내부 보고서 요약'].map(name => (
+                  <div key={name} className="rounded-lg border border-[#E4E2F0] p-2">
+                    <div className="mb-1 flex h-5 w-5 items-center justify-center rounded bg-[#F4F3FC] text-[#7C6FF7]"><Bot className="h-3 w-3" /></div>
+                    <p className="text-[7px] font-bold text-[#1A1826]">{name}</p>
+                    <p className="mt-1 text-[6px] text-[#A8A6C0]">내 비서 · 수정 · 복제</p>
+                  </div>
+                ))}
+              </div>
+              <div className="pointer-events-none absolute right-3" style={{ top: 'calc(38% - 1cm)' }}>
+                <ScreenBubble color="#16A34A" tail="top-right" className="text-[8px]">이 탭에서 만들기를 시작</ScreenBubble>
+              </div>
+            </>
+          )}
+          {step === 1 && (
+            <div className="mx-auto flex h-full max-w-[330px] flex-col justify-center gap-2">
+              <div className="text-[7px] font-bold text-[#4F46E5]">1단계 · 한 줄 요청</div>
+              <div className="rounded-lg bg-[#4F46E5] px-2.5 py-2 text-[7px] leading-snug text-white">
+                회의록에서 결정사항과 담당자별 할 일을 정리하는 비서를 만들어줘.
+              </div>
+              <div className="flex gap-1.5">
+                <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF]"><Sparkles className="h-3 w-3 text-[#4F46E5]" /></div>
+                <div className="rounded-lg border border-[#E4E2F0] bg-[#F9F8FF] px-2 py-1.5 text-[7px] leading-snug text-[#4B4A63]">
+                  요청한 역할에 맞춰 비서 초안을 만들게요. 필요한 내용을 더 구체적으로 적어도 됩니다.
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#E4E2F0] px-2 py-2 text-[7px] text-[#A8A6C0]">
+                만들고 싶은 비서를 한 줄로 설명해 주세요…
+              </div>
+            </div>
+          )}
+          {step === 2 && (
+            <div className="mx-auto flex h-full max-w-[340px] flex-col justify-center gap-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[7px] font-bold text-[#4F46E5]">2단계 · 확인·수정</span>
+                <span className="rounded bg-[#4F46E5] px-2 py-1 text-[6px] font-bold text-white">저장</span>
+              </div>
+              {[
+                ['비서 이름', '회의록 액션아이템 정리'],
+                ['설명', '회의 내용에서 결정사항과 담당자별 할 일을 정리합니다.'],
+                ['지침', '회의 내용을 읽고 결정사항, 담당자, 기한을 구분해 정리하세요.'],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-md border border-[#E4E2F0] px-2 py-1.5">
+                  <p className="mb-0.5 text-[6px] font-bold text-[#8A87A3]">{label}</p>
+                  <p className="line-clamp-1 text-[7px] text-[#4B4A63]">{value}</p>
+                </div>
+              ))}
+              <p className="text-[6px] text-[#A8A6C0]">저장 전에 초안을 확인하고 필요한 내용을 수정하세요.</p>
+            </div>
+          )}
+        </div>
+        <div className="absolute bottom-1.5 left-0 right-0 flex items-center justify-center gap-3">
+          <button type="button" aria-label="이전 만들기 단계" disabled={step === 0} onClick={() => setStep(value => value - 1)}
+            className="flex h-5 w-5 items-center justify-center rounded-full border border-[#E4E2F0] bg-white text-[#4F46E5] disabled:opacity-30">
+            <ChevronLeft className="h-3 w-3" />
+          </button>
+          <div className="flex items-center gap-1.5">
+            {labels.map((label, i) => (
+              <button key={label} type="button" onClick={() => setStep(i)} aria-label={label}
+                className={`h-1.5 rounded-full transition-all ${i === step ? 'w-5 bg-[#4F46E5]' : 'w-1.5 bg-[#D8D6E8]'}`} />
+            ))}
           </div>
+          <button type="button" aria-label="다음 만들기 단계" disabled={step === labels.length - 1} onClick={() => setStep(value => value + 1)}
+            className="flex h-5 w-5 items-center justify-center rounded-full border border-[#E4E2F0] bg-white text-[#4F46E5] disabled:opacity-30">
+            <ChevronRight className="h-3 w-3" />
+          </button>
         </div>
-      )}
-
-      {/* 슬라이드 0 전용: 클릭 효과 — 내가 만든 모든 비서 탭에만 */}
-      {step === 0 && (
-        <div className="absolute pointer-events-none" style={{ top: 'calc(4% + 7px)', left: '48%' }}>
-          <span className="relative flex items-center justify-center w-[84px] h-[22px]">
-            <span className="animate-ping absolute inline-flex w-full h-full rounded-md bg-[#4F46E5] opacity-30" />
-            <span className="relative inline-flex w-full h-full rounded-md border-2 border-[#4F46E5] opacity-70" />
-          </span>
-        </div>
-      )}
-
-      {/* 말풍선 */}
-      <div className={`absolute ${s.bubble.pos} pointer-events-none`}>
-        <ScreenBubble color={s.bubble.color} tail={s.bubble.tail} className="text-[12px] shadow-2xl whitespace-nowrap">
-          {s.bubble.text}
-        </ScreenBubble>
       </div>
-    </div>
+    </AppFrame>
   );
 }
 
-/* ─── 비주얼 5: 비서 사용 (실제 스크린샷 2단계 수동 전환) ─── */
-const USE_SLIDES = [
-  {
-    img: `${import.meta.env.BASE_URL}onboarding/use-step1.png`,
-    alt: '비서마켓 클릭',
-    bubble: { text: '왼쪽 사이드바에서 비서마켓을 클릭하세요 🏪', color: '#16A34A', tail: 'top-left' as const, pos: 'top-[23%] left-[3%]' },
-    clickEffect: { top: 'calc(15% - 0.11mm)', left: 'calc(1.2% - 0.11mm)', w: 137, h: 22, rounded: 'rounded-md' },
-  },
-  {
-    img: `${import.meta.env.BASE_URL}onboarding/use-step2.png`,
-    alt: '비서 카드 클릭 후 채팅 시작',
-    bubble: { text: '채팅 시작을 누르면 바로 대화가 시작돼요 🚀', color: '#16A34A', tail: 'bottom-left' as const, pos: 'bottom-[18%] left-[32%]' },
-    clickEffect: null,
-  },
-];
-
+/* ─── 비주얼 5: 비서 찾기와 대화 시작 ─── */
 function UseVisual() {
   const [step, setStep] = useState(0);
-  const s = USE_SLIDES[step];
+  const labels = ['비서 찾기', '상세 확인'];
+
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-xl">
-      {USE_SLIDES.map((sl, i) => (
-        <img key={sl.img} src={sl.img} alt={sl.alt} draggable={false}
-          className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500"
-          style={{ opacity: i === step ? 1 : 0 }} />
-      ))}
-      <div className="absolute inset-0 bg-black/10" />
-
-      {/* 클릭 효과 */}
-      {s.clickEffect && (
-        <div className="absolute pointer-events-none"
-          style={{ top: s.clickEffect.top, left: s.clickEffect.left }}>
-          <span className={`relative flex items-center justify-center ${s.clickEffect.rounded}`}
-            style={{ width: s.clickEffect.w, height: s.clickEffect.h }}>
-            <span className={`animate-ping absolute inline-flex w-full h-full ${s.clickEffect.rounded} bg-[#16A34A] opacity-25`} />
-            <span className={`relative inline-flex w-full h-full ${s.clickEffect.rounded} border-2 border-[#16A34A] opacity-60`} />
-          </span>
+    <AppFrame title="비서마켓">
+      <div className="relative h-full">
+        <div className="h-full overflow-hidden px-3 pb-7 pt-2">
+          {step === 0 ? (
+            <>
+              <div className="flex items-center gap-2 overflow-hidden border-b border-[#E4E2F0] pb-1 text-[6px] font-semibold text-[#6B6882]">
+                {['전체 비서', '추천·통계', '공개전 테스트 요청 비서', '내가 만든 모든 비서'].map((tab, i) => (
+                  <span key={tab} className={`shrink-0 pb-1 ${i === 0 ? 'border-b-2 border-[#4F46E5] text-[#4F46E5]' : ''}`}>{tab}</span>
+                ))}
+              </div>
+              <div data-testid="assistant-market-search" className="relative mt-2 flex items-center gap-1.5 rounded-md border border-[#E4E2F0] px-2 py-1.5 text-[6.5px] text-[#A8A6C0]">
+                <Search className="h-2.5 w-2.5" /> 비서 이름, 기능, 카테고리로 검색
+                <div data-testid="assistant-market-search-callout" className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: 'calc(50% - 3cm)' }}>
+                  <ScreenBubble color="#16A34A" tail="top-left" className="whitespace-nowrap text-[8px]">상단의 비서마켓에서 찾기</ScreenBubble>
+                </div>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
+                {['회의록 문장정리', '문서 요약 비서', '번역 비서'].map(name => (
+                  <div key={name} className="rounded-lg border border-[#E4E2F0] p-1.5">
+                    <div className="mb-1 flex h-5 w-5 items-center justify-center rounded bg-[#F4F3FC]"><Bot className="h-3 w-3 text-[#7C6FF7]" /></div>
+                    <p className="line-clamp-1 text-[6.5px] font-bold text-[#1A1826]">{name}</p>
+                    <p className="mt-1 text-[6px] text-[#A8A6C0]">상세 보기</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="relative flex h-full items-center justify-center rounded-lg bg-[#F4F3FC]/70 p-4">
+              <div className="w-full max-w-[270px] rounded-xl border border-[#E4E2F0] bg-white p-3 shadow-lg">
+                <div className="mb-2 flex items-center gap-2">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F4F3FC]"><Bot className="h-4 w-4 text-[#4F46E5]" /></div>
+                  <div>
+                    <p className="text-[8px] font-bold text-[#1A1826]">회의록 문장정리</p>
+                    <p className="text-[6px] text-[#A8A6C0]">회의 내용을 체계적으로 정리</p>
+                  </div>
+                </div>
+                <p className="mb-2 text-[7px] leading-snug text-[#6B6882]">비서 설명과 예시 질문을 확인한 뒤 대화를 시작할 수 있습니다.</p>
+                <div className="rounded-md bg-[#4F46E5] px-2 py-1.5 text-center text-[7px] font-bold text-white">💬 채팅 시작</div>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-
-      {/* 2단계 전용: 가짜 채팅 시작 버튼 */}
-      {step === 1 && (
-        <div className="absolute bottom-[7%] left-1/2 -translate-x-1/2 pointer-events-none"
-          style={{ width: '54%' }}>
-          <div className="relative flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-white text-[13px] font-bold shadow-lg"
-            style={{ background: 'linear-gradient(135deg,#4F46E5,#7C3AED)' }}>
-            <span>💬</span>
-            <span>채팅 시작</span>
-            <span className="animate-ping absolute inline-flex w-full h-full rounded-xl opacity-20"
-              style={{ background: '#4F46E5' }} />
+        <div className="absolute bottom-1.5 left-0 right-0 flex items-center justify-center gap-3">
+          <button type="button" aria-label="이전 비서 사용 단계" disabled={step === 0} onClick={() => setStep(value => value - 1)}
+            className="flex h-5 w-5 items-center justify-center rounded-full border border-[#E4E2F0] bg-white text-[#16A34A] disabled:opacity-30">
+            <ChevronLeft className="h-3 w-3" />
+          </button>
+          <div className="flex items-center gap-1.5">
+            {labels.map((label, i) => (
+              <button key={label} type="button" onClick={() => setStep(i)} aria-label={label}
+                className={`h-1.5 rounded-full transition-all ${i === step ? 'w-5 bg-[#16A34A]' : 'w-1.5 bg-[#D8D6E8]'}`} />
+            ))}
           </div>
+          <button type="button" aria-label="다음 비서 사용 단계" disabled={step === labels.length - 1} onClick={() => setStep(value => value + 1)}
+            className="flex h-5 w-5 items-center justify-center rounded-full border border-[#E4E2F0] bg-white text-[#16A34A] disabled:opacity-30">
+            <ChevronRight className="h-3 w-3" />
+          </button>
         </div>
-      )}
-
-      {/* 화살표 네비게이션 */}
-      {step > 0 && (
-        <button type="button" onClick={() => setStep(p => p - 1)}
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-md hover:bg-white transition-colors z-10">
-          <ChevronLeft className="w-4 h-4 text-[#16A34A]" strokeWidth={2.5} />
-        </button>
-      )}
-      {step < USE_SLIDES.length - 1 && (
-        <button type="button" onClick={() => setStep(p => p + 1)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-md hover:bg-white transition-colors z-10">
-          <ChevronRight className="w-4 h-4 text-[#16A34A]" strokeWidth={2.5} />
-        </button>
-      )}
-
-      {/* 단계 인디케이터 */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 pointer-events-none">
-        {USE_SLIDES.map((_, i) => (
-          <div key={i} className="h-1.5 rounded-full transition-all duration-300"
-            style={{ width: i === step ? 20 : 6, backgroundColor: i === step ? '#fff' : 'rgba(255,255,255,0.45)' }} />
-        ))}
       </div>
-
-      {/* 말풍선 */}
-      <div className={`absolute ${s.bubble.pos} pointer-events-none`}>
-        <ScreenBubble color={s.bubble.color} tail={s.bubble.tail} className="text-[12px] whitespace-nowrap shadow-2xl">
-          {s.bubble.text}
-        </ScreenBubble>
-      </div>
-    </div>
+    </AppFrame>
   );
 }
 
@@ -395,12 +398,13 @@ const STEPS: StepDef[] = [
     icon: MessageSquare,
     iconColor: '#4F46E5',
     iconBg: '#EEF0FF',
-    title: '기본 질의하기',
-    subtitle: '무엇이든 자유롭게 질문해 보세요',
+    title: '홈 화면과 주요 메뉴',
+    subtitle: '대화를 시작하고 자주 쓰는 메뉴를 찾아보세요',
     tips: [
-      '자연어로 질문하거나 업무를 설명하면 AI가 바로 답변합니다.',
-      '파일을 첨부하면 문서 내용을 참고해 더 정확하게 답변해요.',
-      'Enter로 전송, Shift+Enter로 줄바꿈합니다.',
+      '왼쪽에는 새 대화 시작, 저장목록, 대화 기록이 있습니다.',
+      '화면 위쪽에는 브리핑, 알림, 비서마켓이 있습니다.',
+      '사이드바 아래에서 이용 매뉴얼과 개인 설정을 열 수 있습니다.',
+      '홈 입력창 아래에서 지식·서식 파일을 첨부하거나 비서를 선택할 수 있어요.',
     ],
     visual: <ChatVisual />,
   },
@@ -408,27 +412,27 @@ const STEPS: StepDef[] = [
     icon: FileText,
     iconColor: '#0891B2',
     iconBg: '#ECFEFF',
-    title: '일반 질의',
-    subtitle: '규정·법령 기반 정확한 답변과 추천 비서',
+    title: '사내 지침 검색',
+    subtitle: '평소처럼 질문하면 관련 문서와 함께 답변합니다',
     tips: [
-      '일반 질의 데이터질의를 선택하면 내부 규정·지침·법령을 참고해 답변합니다.',
-      '참고 문서 출처가 함께 표시되어 신뢰성을 확인할 수 있어요.',
-      '답변 하단에 연관 비서를 자동으로 추천해 드립니다.',
-      '예시 질의 → 출장신청서 작성시 첨부서류 알려줘 / 공공기관 보안 지침 알려줘',
+      '질의 유형을 따로 고르지 않고 질문을 입력하면 내부 지침·매뉴얼을 검색합니다.',
+      '답변에 표시된 참고 문서와 출처를 함께 확인하세요.',
+      '파일이 필요하면 지식 첨부(최대 10개)와 서식 첨부(최대 1개)를 구분해 선택합니다.',
+      '예시 질의 → 도외 출장 일비랑 식비는 얼마야? / 직무관련자한테 받을 수 있는 선물 한도는?',
     ],
     visual: <RagVisual />,
   },
   {
-    icon: Hash,
+    icon: Database,
     iconColor: '#7C3AED',
     iconBg: '#F5F3FF',
-    title: '데이터질의 대화하기',
-    subtitle: '대화 유형을 지정해 더 정확한 답변을',
+    title: '운영 데이터 조회',
+    subtitle: '질문에서 읽어낸 조회 조건을 답변에서 확인하세요',
     tips: [
-      '데이터질의를 선택하면 AI가 그 방식에 맞게 답변 방식을 바꿔줍니다.',
-      '요약·번역·코드·분석 등 다양한 데이터질의를 지원합니다.',
-      '@ 또는 / 를 입력하면 데이터질의를 빠르게 선택할 수 있어요.',
-      '예시 질의 → 2026년 3월 삼다수 생산량이 얼마야? / 2026년 5월 삼다수 서울지역 판매금액이 궁금해.',
+      '월별 생산량이나 생산 일지처럼 업무 데이터를 자연어로 질문합니다.',
+      '답변의 조회 해석에서 연도·월·제품·용량·기준·순위 조건을 확인하세요.',
+      '조건이 의도와 다르면 질문을 구체적으로 바꾸어 다시 요청하세요.',
+      '예시 질의 → 2026년 3월 삼다수 2L를 팔레트 기준으로 판매량 상위 5개 알려줘',
     ],
     visual: <TagVisual />,
   },
@@ -436,12 +440,12 @@ const STEPS: StepDef[] = [
     icon: Sparkles,
     iconColor: '#EF4444',
     iconBg: '#FEF2F2',
-    title: '비서 만들기',
-    subtitle: '3단계로 나만의 AI 비서를 만들어요',
+    title: '나만의 비서 만들기',
+    subtitle: '비서마켓에서 만들기를 열고 초안을 확인하세요',
     tips: [
-      '주제 입력: 비서의 이름과 역할을 설명합니다.',
-      '내용 입력: 지시문·규칙·예시 등 상세 내용을 작성합니다.',
-      '승인 신청: 담당자 검토 후 전사·부서에 공개됩니다.',
+      '화면 위쪽의 비서마켓을 열고 내가 만든 모든 비서 탭으로 이동합니다.',
+      '+ 나만의 비서 만들기를 누른 뒤 만들고 싶은 역할을 한 문장으로 입력합니다.',
+      'AI가 만든 초안을 확인하고 이름·설명·지침을 수정한 뒤 저장합니다.',
     ],
     visual: <CreateVisual />,
   },
@@ -450,11 +454,11 @@ const STEPS: StepDef[] = [
     iconColor: '#16A34A',
     iconBg: '#F0FDF4',
     title: '비서 사용하기',
-    subtitle: '비서마켓에서 비서를 골라 바로 대화를',
+    subtitle: '홈 화면 또는 비서마켓에서 원하는 비서를 선택하세요',
     tips: [
-      '왼쪽 사이드바에서 비서마켓을 클릭하면 전체 비서 목록이 열립니다.',
-      '원하는 비서 카드를 클릭하면 상세 정보와 채팅 시작 버튼이 나타납니다.',
-      '채팅 시작을 누르면 해당 비서와 바로 대화를 시작할 수 있어요.',
+      '홈 입력창의 비서 선택 메뉴나 공식·내가 만든·많이 쓰는 비서 목록에서 고를 수 있습니다.',
+      '전체 목록을 보려면 화면 위쪽의 비서마켓을 열고 비서 카드를 선택하세요.',
+      '상세 정보에서 채팅 시작을 누르면 해당 비서와 대화가 시작됩니다.',
     ],
     visual: <UseVisual />,
   },
@@ -519,7 +523,7 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        {/* 스크린샷 비주얼 */}
+        {/* 현재 화면 안내 */}
         <div className="mx-6 mt-4 rounded-2xl overflow-hidden shrink-0 shadow-lg" style={{ height: 300 }}>
           {step.visual}
         </div>
