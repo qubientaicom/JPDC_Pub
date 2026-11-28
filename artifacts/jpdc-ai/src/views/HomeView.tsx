@@ -68,6 +68,25 @@ const POPULAR_ASSISTANTS: AssistantItem[] = [
     starters: ['이 계약서의 불리한 조항을 찾아줘', '핵심 조항만 요약해줘', '위험 조항에 대안을 제안해줘'] },
 ];
 
+const HOME_ASSISTANTS = [...OFFICIAL_ASSISTANTS, ...MY_ASSISTANTS, ...POPULAR_ASSISTANTS];
+const normalizeAssistantName = (name: string) => name.replace(/\s*비서$/u, '').replace(/\s+/g, ' ').trim();
+
+export function getFavoriteAssistantItems(favorites: string[]): AssistantItem[] {
+  return favorites.map((name) => {
+    const normalizedName = normalizeAssistantName(name);
+    const match = HOME_ASSISTANTS.find((assistant) => assistant.label === name)
+      ?? HOME_ASSISTANTS.find((assistant) => normalizeAssistantName(assistant.label) === normalizedName);
+    return match ? { ...match, label: name } : {
+      label: name,
+      desc: '비서마켓에서 즐겨찾기에 추가한 비서입니다.',
+      icon: Star,
+      color: '#D4930A',
+      bg: '#FFFBEB',
+      starters: [],
+    };
+  });
+}
+
 // 레거시 — ShortcutCard에서 계속 사용
 const SHORTCUTS = POPULAR_ASSISTANTS;
 
@@ -128,6 +147,7 @@ export default function HomeView({
   notifUnread = 0,
   onToggleNotifPanel,
   assistantOrder,
+  favorites = [],
   onOpenOnboarding,
   onNavigate,
 }: {
@@ -143,6 +163,7 @@ export default function HomeView({
   notifUnread?: number;
   onToggleNotifPanel?: () => void;
   assistantOrder?: string[];
+  favorites?: string[];
   onOpenOnboarding?: () => void;
   onNavigate?: (view: 'home' | 'market') => void;
 }) {
@@ -197,7 +218,7 @@ export default function HomeView({
   };
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [selectedAssistant, setSelectedAssistant] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'official' | 'mine' | 'popular'>('official');
+  const [activeTab, setActiveTab] = useState<'official' | 'favorites' | 'mine' | 'popular'>('official');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -383,15 +404,20 @@ export default function HomeView({
         {/* 비서 탭 */}
         <div className="w-full max-w-[960px] mt-8">
           {/* 탭 헤더 */}
-          <div className="flex items-center gap-1 mb-4 bg-[#F4F3FC] rounded-xl p-1">
+          <div role="tablist" aria-label="비서 목록"
+            className="flex items-center gap-1 mb-4 overflow-x-auto bg-[#F4F3FC] rounded-xl p-1"
+            style={{ scrollbarWidth: 'none' }}>
             {([ 
               { key: 'official', label: '공식 비서' },
+              { key: 'favorites', label: '즐겨찾는 비서' },
               { key: 'mine',     label: '내가 만든 비서' },
               { key: 'popular',  label: '많이 쓰는 비서' },
             ] as const).map(tab => (
               <button key={tab.key} type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex-1 py-1.5 rounded-lg text-[13px] font-semibold transition-all duration-150 ${
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                className={`min-w-max flex-1 whitespace-nowrap px-2 py-1.5 rounded-lg text-[11px] sm:text-[13px] font-semibold transition-all duration-150 ${
                   activeTab === tab.key
                     ? 'bg-[#FAFAFE] text-[#4F46E5] shadow-sm'
                     : 'text-[#6B6882] hover:text-[#4F46E5]'
@@ -406,16 +432,29 @@ export default function HomeView({
             ))}
           </div>
 
-          {/* 탭 컨텐츠: 4개씩 최대 2줄(8개) */}
+          {/* 일반 탭은 최대 8개, 즐겨찾기는 전체 표시 */}
           {(() => {
             const list =
               activeTab === 'official' ? OFFICIAL_ASSISTANTS :
+              activeTab === 'favorites' ? getFavoriteAssistantItems(favorites) :
               activeTab === 'mine'     ? MY_ASSISTANTS :
               POPULAR_ASSISTANTS;
-            const visible = list.slice(0, 8);
+            const visible = activeTab === 'favorites' ? list : list.slice(0, 8);
             return (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3" style={{ minHeight: 260 }}>
-                {visible.map((s) => (
+                {activeTab === 'favorites' && list.length === 0 ? (
+                  <div className="col-span-full flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-[#DCD9EC] bg-white px-4 text-center">
+                    <Star className="mb-2 h-6 w-6 text-[#D4930A]" strokeWidth={1.8} />
+                    <p className="text-sm font-semibold text-[#1A1826]">즐겨찾는 비서가 없습니다</p>
+                    <p className="mt-1 text-xs text-[#8A87A3]">비서마켓에서 비서를 즐겨찾기에 추가해 보세요.</p>
+                    {onNavigate && (
+                      <button type="button" onClick={() => onNavigate('market')}
+                        className="mt-3 rounded-lg bg-[#EEEEFF] px-3 py-1.5 text-xs font-semibold text-[#4F46E5] transition-colors hover:bg-[#E4E2FF]">
+                        비서마켓 둘러보기
+                      </button>
+                    )}
+                  </div>
+                ) : visible.map((s) => (
                   <div key={s.label} className="relative">
                     {activeTab === 'official' && s.isNew && (
                       <span className="absolute -top-1.5 -right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#EF4444] text-white text-[10px] font-bold leading-none">

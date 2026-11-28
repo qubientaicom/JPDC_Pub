@@ -381,10 +381,76 @@ test('the visible new-chat tip button returns a three-turn draft to a fresh home
     assert.ok(attachmentTipVisible, 'Attaching a file after three turns should reveal the tip while the fourth question remains empty');
 
     await cdp.evaluate(sessionId, `(() => {
+      const removeButton = document.querySelector('button[aria-label="E2E fresh-chat attachment.txt 첨부 제거"]');
+      if (!removeButton) throw new Error('The attachment remove button is missing');
+      removeButton.click();
+    })()`);
+    const tipHiddenAfterRemovingLastAttachment = await waitUntil('the tip to hide after removing the last attachment', () =>
+      cdp.evaluate(sessionId, `(() => {
+        const composer = [...document.querySelectorAll('textarea')].find(el => el.placeholder.includes('추가 질문'));
+        const note = [...document.querySelectorAll('[role="note"]')].find(el => el.innerText.includes('보다 나은 성능을 위해 새 대화에서 시작하세요'));
+        return Boolean(composer && composer.value === '' && !note
+          && !document.body.innerText.includes('E2E fresh-chat attachment.txt'));
+      })()`));
+    assert.ok(tipHiddenAfterRemovingLastAttachment,
+      'Removing the last attachment with no fourth-question text should hide the tip');
+
+    await cdp.evaluate(sessionId, `(() => {
+      const input = document.querySelector('input[aria-label="지식 첨부 파일 선택"]');
+      if (!input) throw new Error('The knowledge attachment input is missing');
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(['browser regression attachment'], 'E2E fresh-chat attachment.txt', {
+        type: 'text/plain',
+      }));
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await waitUntil('the attachment tip to return after reattaching the file', () =>
+      cdp.evaluate(sessionId, `(() => {
+        const note = [...document.querySelectorAll('[role="note"]')].find(el => el.innerText.includes('보다 나은 성능을 위해 새 대화에서 시작하세요'));
+        return Boolean(note && note.querySelector('button') && document.body.innerText.includes('E2E fresh-chat attachment.txt'));
+      })()`));
+
+    await cdp.evaluate(sessionId, `(() => {
       const note = [...document.querySelectorAll('[role="note"]')].find(el => el.innerText.includes('보다 나은 성능을 위해 새 대화에서 시작하세요'));
       [...note.querySelectorAll('button')].find(el => el.innerText.includes('새 대화 시작')).click();
     })()`);
     await waitUntil('the home composer after the attachment tip', () =>
+      cdp.evaluate(sessionId, "Boolean(document.querySelector('textarea[aria-label=\"메시지 입력\"]'))"));
+
+    await submitQuestion('E2E 서식 첫 질문', true);
+    await submitQuestion('E2E 서식 두 번째 질문');
+    await submitQuestion('E2E 서식 세 번째 질문');
+
+    const selectedTemplateCount = await cdp.evaluate(sessionId, `(() => {
+      const input = document.querySelector('input[aria-label="서식 첨부 파일 선택"]');
+      if (!input) throw new Error('The template attachment input is missing');
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(['browser regression template'], 'E2E fresh-chat template.txt', {
+        type: 'text/plain',
+      }));
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      return input.files.length;
+    })()`);
+    assert.equal(selectedTemplateCount, 0, 'The template file-input change handler should consume the selected file');
+    await waitUntil('the selected template chip', () =>
+      cdp.evaluate(sessionId, "document.body.innerText.includes('E2E fresh-chat template.txt')"));
+
+    const templateTipVisible = await waitUntil('the template-triggered new-conversation tip and button', () =>
+      cdp.evaluate(sessionId, `(() => {
+        const composer = [...document.querySelectorAll('textarea')].find(el => el.placeholder.includes('추가 질문'));
+        const note = [...document.querySelectorAll('[role="note"]')].find(el => el.innerText.includes('보다 나은 성능을 위해 새 대화에서 시작하세요'));
+        const button = [...(note?.querySelectorAll('button') ?? [])].find(el => el.innerText.includes('새 대화 시작'));
+        return Boolean(composer && composer.value === '' && note && button);
+      })()`));
+    assert.ok(templateTipVisible, 'Selecting a template after three turns should reveal the tip without typing a fourth question');
+
+    await cdp.evaluate(sessionId, `(() => {
+      const note = [...document.querySelectorAll('[role="note"]')].find(el => el.innerText.includes('보다 나은 성능을 위해 새 대화에서 시작하세요'));
+      [...note.querySelectorAll('button')].find(el => el.innerText.includes('새 대화 시작')).click();
+    })()`);
+    await waitUntil('the home composer after the template tip', () =>
       cdp.evaluate(sessionId, "Boolean(document.querySelector('textarea[aria-label=\"메시지 입력\"]'))"));
 
     const tagQuery = '2025년 3월 제주삼다수 2L 팔렛트 기준 판매량 상위 5개 알려줘';

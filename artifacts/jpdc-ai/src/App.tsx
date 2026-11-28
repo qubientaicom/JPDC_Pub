@@ -117,6 +117,7 @@ function App() {
                 notifUnread={notifUnread}
                 onToggleNotifPanel={toggleNotifPanel}
                 assistantOrder={assistantOrder}
+                favorites={favorites}
                 onOpenOnboarding={() => setOnboardingOpen(true)}
                 onNavigate={setActiveView}
               />
