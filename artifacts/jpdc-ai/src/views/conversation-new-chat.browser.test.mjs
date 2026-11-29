@@ -153,7 +153,7 @@ test('the visible new-chat tip button returns a three-turn draft to a fresh home
     await cdp.send('Page.enable', {}, sessionId);
     await cdp.send('Runtime.enable', {}, sessionId);
     await cdp.send('Page.setDeviceMetricsOverride', {
-      width: 390,
+      width: 320,
       height: 844,
       deviceScaleFactor: 1,
       mobile: true,
@@ -297,7 +297,7 @@ test('the visible new-chat tip button returns a three-turn draft to a fresh home
         hitTargetIsButton: hitTarget === button || button.contains(hitTarget),
       };
     })()`);
-    assert.equal(narrowTipLayout.viewportWidth, 390, 'The browser should use a phone-sized viewport');
+    assert.equal(narrowTipLayout.viewportWidth, 320, 'The browser should use the compact phone viewport');
     assert.ok(
       narrowTipLayout.documentWidth <= narrowTipLayout.viewportWidth,
       `The page should not overflow horizontally on a phone: ${JSON.stringify(narrowTipLayout)}`,
@@ -412,11 +412,59 @@ test('the visible new-chat tip button returns a three-turn draft to a fresh home
       })()`));
 
     await cdp.evaluate(sessionId, `(() => {
-      const note = [...document.querySelectorAll('[role="note"]')].find(el => el.innerText.includes('보다 나은 성능을 위해 새 대화에서 시작하세요'));
-      [...note.querySelectorAll('button')].find(el => el.innerText.includes('새 대화 시작')).click();
+      document.activeElement?.blur();
+      document.body.focus();
     })()`);
-    await waitUntil('the home composer after the attachment tip', () =>
-      cdp.evaluate(sessionId, "Boolean(document.querySelector('textarea[aria-label=\"메시지 입력\"]'))"));
+    let attachmentTipButtonFocused = false;
+    for (let tabCount = 0; tabCount < 100 && !attachmentTipButtonFocused; tabCount += 1) {
+      await cdp.send('Input.dispatchKeyEvent', {
+        type: 'rawKeyDown',
+        key: 'Tab',
+        code: 'Tab',
+        windowsVirtualKeyCode: 9,
+      }, sessionId);
+      await cdp.send('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Tab',
+        code: 'Tab',
+        windowsVirtualKeyCode: 9,
+      }, sessionId);
+      attachmentTipButtonFocused = await cdp.evaluate(sessionId, `(() => {
+        const note = [...document.querySelectorAll('[role="note"]')].find(el =>
+          el.innerText.includes('보다 나은 성능을 위해 새 대화에서 시작하세요'));
+        const button = [...(note?.querySelectorAll('button') ?? [])].find(el => el.innerText.includes('새 대화 시작'));
+        return document.activeElement === button;
+      })()`);
+    }
+    assert.equal(attachmentTipButtonFocused, true, 'Tab navigation should reach the fresh-chat tip button');
+
+    await cdp.send('Input.dispatchKeyEvent', {
+      type: 'keyDown',
+      key: 'Enter',
+      code: 'Enter',
+      text: '\r',
+      windowsVirtualKeyCode: 13,
+    }, sessionId);
+    await cdp.send('Input.dispatchKeyEvent', {
+      type: 'keyUp',
+      key: 'Enter',
+      code: 'Enter',
+      windowsVirtualKeyCode: 13,
+    }, sessionId);
+    const keyboardFreshHome = await waitUntil('the empty home chat after keyboard activation', () =>
+      cdp.evaluate(sessionId, `(() => {
+        const composer = document.querySelector('textarea[aria-label="메시지 입력"]');
+        const text = document.body.innerText;
+        return composer
+          && composer.value === ''
+          && !text.includes('E2E 첨부 첫 질문')
+          && !text.includes('E2E 첨부 두 번째 질문')
+          && !text.includes('E2E 첨부 세 번째 질문')
+          && !text.includes('E2E fresh-chat attachment.txt')
+          && !text.includes('보다 나은 성능을 위해 새 대화에서 시작하세요');
+      })()`));
+    assert.ok(keyboardFreshHome,
+      'Enter on the keyboard-focused fresh-chat button should clear the conversation and return to an empty home composer');
 
     await submitQuestion('E2E 서식 첫 질문', true);
     await submitQuestion('E2E 서식 두 번째 질문');

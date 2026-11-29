@@ -277,19 +277,22 @@ export default function HomeView({
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4 md:px-6 pb-6 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+      <div className="flex-1 flex flex-col items-center justify-start px-4 pb-6 pt-6 overflow-y-auto md:justify-center md:px-6 md:pb-6 md:pt-0" style={{ scrollbarWidth: 'none' }}>
 
         {/* Hero */}
         <div className="text-center mb-7">
           <h1 className="font-bold tracking-tight leading-[1.08]">
-            <span className="block text-[53px] text-[#1A1826]">무엇을</span>
-            <span className="block text-[53px]" style={{
+            <span className="block text-[32px] sm:text-[42px] md:text-[53px] text-[#1A1826]">안녕하세요, 김영호님</span>
+            <span className="block text-[32px] sm:text-[42px] md:text-[53px]" style={{
               background: 'linear-gradient(120deg, #4F46E5 0%, #7C6FF7 100%)',
               WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
             }}>
-              만들어볼까요?
+              무엇을 도와드릴까요?
             </span>
           </h1>
+          <p className="mx-auto mt-4 max-w-[600px] break-keep text-sm leading-relaxed text-[#6B6882] sm:text-base">
+            자연어로 업무를 입력하거나, 목적에 맞는 비서를 선택해 시작하세요.
+          </p>
         </div>
 
         {/* 이용 안내 트리거 */}
